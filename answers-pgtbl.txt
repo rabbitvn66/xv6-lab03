@@ -1,0 +1,19 @@
+== 4.2 vmprint: leaf pages of init ==
+
+Level-2 index 0 (user memory, low addresses):
+.. .. ..0: flags V,R,X,U (0x1b)
+   Text segment (code) of init. Readable and executable by user, not writable.
+.. .. ..1: flags V,R,W,U (0x17)
+   Data segment of init. Readable and writable by user, not executable.
+.. .. ..2: flags V,R,W (0x07), no U bit
+   Guard page below the user stack. Valid but user mode cannot access it, so a stack overflow causes a page fault.
+.. .. ..3: flags V,R,W,U (0x17)
+   User stack. Readable and writable by user.
+
+Level-0 index 255 -> 511 (top of address space):
+.. .. ..509: flags V,R,U (0x13)
+   USYSCALL page (only appears after part 4.1). Read-only for user.
+.. .. ..510: flags V,R,W (0x07)
+   Trapframe page. Used by the kernel to save user registers, no U bit so user cannot access it.
+.. .. ..511: flags V,R,X (0x0b)
+   Trampoline page. Contains the trap entry/exit code, executable, no U bit.
