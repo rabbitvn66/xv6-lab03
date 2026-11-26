@@ -1,0 +1,8 @@
+1. uptime() – Lấy thời gian hệ thống hoạt động
+- Cách thông thường: User gọi uptime(), CPU chuyển sang kernel mode để lấy số tick kể từ khi hệ thống khởi động, sau đó trả kết quả về user.
+- Cách tối ưu: Kernel lưu số tick trong trang nhớ chia sẻ và cập nhật giá trị này khi thời gian trôi qua. User có thể đọc trực tiếp số tick mà không cần thực hiện system call.
+- Lưu ý: Khác với PID, số tick liên tục thay đổi nên cần bảo đảm tính đồng bộ và nhất quán của dữ liệu.
+2. sbrk(0) – Lấy kích thước vùng nhớ của tiến trình
+- Cách thông thường: Khi gọi sbrk(0), tiến trình phải chuyển sang kernel để lấy giá trị địa chỉ kết thúc vùng nhớ hiện tại.
+- Cách tối ưu: Kernel có thể lưu giá trị này trong trang chia sẻ và cập nhật mỗi khi kích thước bộ nhớ tiến trình thay đổi.
+- Lưu ý: Chỉ tối ưu được trường hợp truy vấn sbrk(0), không thể thay thế toàn bộ sbrk() vì việc tăng hoặc giảm bộ nhớ vẫn cần kernel xử lý.
