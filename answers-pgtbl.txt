@@ -1,0 +1,29 @@
+== 4.2 vmprint: giải thích các trang lá trong bảng trang của tiến trình init ==
+
+Cấu trúc cây bảng trang của RISC-V Sv39 có 3 cấp. Mỗi PTE ở cấp trên (không có bit R/W/X)
+trỏ tới một bảng trang cấp dưới, còn PTE lá (có ít nhất một trong các bit R/W/X) trỏ tới
+một trang vật lý chứa dữ liệu thật.
+
+1) Các trang lá thuộc nhánh root index 0 -> index 0 (vùng nhớ thấp của người dùng):
+
+ .. .. ..0: flags V,R,X,U (0x1b)
+   Đoạn text (code) của init. Người dùng được đọc và thực thi, không được ghi.
+ .. .. ..1: flags V,R,W,U (0x17)
+   Đoạn data của init. Người dùng được đọc và ghi, không được thực thi.
+ .. .. ..2: flags V,R,W (0x07), không có bit U
+   Trang guard nằm dưới stack. Trang hợp lệ nhưng chế độ người dùng không truy cập được,
+   nên khi stack tràn xuống đây sẽ gây page fault thay vì ghi đè lên dữ liệu khác.
+ .. .. ..3: flags V,R,W,U (0x17)
+   Stack của người dùng. Người dùng được đọc và ghi.
+
+2) Các trang lá thuộc nhánh root index 255 -> index 511 (đỉnh không gian địa chỉ):
+
+ .. .. ..509: flags V,R,U (0x13)
+   Trang USYSCALL (chỉ xuất hiện sau khi làm xong mục 4.1). Người dùng chỉ được đọc,
+   chứa struct usyscall để ugetpid() đọc PID mà không cần gọi system call.
+ .. .. ..510: flags V,R,W (0x07)
+   Trang trapframe. Kernel dùng để lưu các thanh ghi của người dùng khi vào trap.
+   Không có bit U nên người dùng không truy cập được.
+ .. .. ..511: flags V,R,X (0x0b)
+   Trang trampoline. Chứa code vào/ra trap, chỉ đọc và thực thi, không có bit U.
+   Trang này được map cùng một địa chỉ ảo ở cả không gian người dùng và kernel.

@@ -449,3 +449,32 @@ copyinstr(pagetable_t pagetable, char *dst, uint64 srcva, uint64 max)
     return -1;
   }
 }
+
+// Recursively print the valid PTEs of a page table.
+// level 0 is the root, level 2 is the lowest level.
+static void
+vmprint_level(pagetable_t pagetable, int level)
+{
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pagetable[i];
+    if((pte & PTE_V) == 0)
+      continue;
+
+    // print indentation: ".." for level 0, ".. .." for level 1, ...
+    for(int j = 0; j <= level; j++){
+      printf(" ..");
+    }
+    printf("%d: pte %p pa %p\n", i, pte, PTE2PA(pte));
+
+    // if this PTE points to a lower-level page table, recurse
+    if((pte & (PTE_R | PTE_W | PTE_X)) == 0)
+      vmprint_level((pagetable_t)PTE2PA(pte), level + 1);
+  }
+}
+
+void
+vmprint(pagetable_t pagetable)
+{
+  printf("page table %p\n", pagetable);
+  vmprint_level(pagetable, 0);
+}
