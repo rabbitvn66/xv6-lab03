@@ -462,9 +462,7 @@ vmprint_level(pagetable_t pagetable, int level)
 
     // print indentation: ".." for level 0, ".. .." for level 1, ...
     for(int j = 0; j <= level; j++){
-      if(j > 0)
-        printf(" ");
-      printf("..");
+      printf(" ..");
     }
     printf("%d: pte %p pa %p\n", i, pte, PTE2PA(pte));
 
