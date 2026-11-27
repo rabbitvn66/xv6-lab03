@@ -71,10 +71,44 @@ sys_sleep(void)
 
 
 #ifdef LAB_PGTBL
-int
+uint64
 sys_pgaccess(void)
 {
-  // lab pgtbl: your code here.
+  uint64 base;    // địa chỉ ảo của trang đầu tiên
+  int npages;     // số trang cần kiểm tra
+  uint64 ubuf;    // địa chỉ buffer user nhận bitmask
+
+  argaddr(0, &base);
+  argint(1, &npages);
+  argaddr(2, &ubuf);
+
+  // giới hạn số trang quét (mask 64 bit)
+  if(npages < 0 || npages > 64)
+    return -1;
+
+  struct proc *p = myproc();
+  uint64 mask = 0;
+
+  for(int i = 0; i < npages; i++){
+    uint64 va = base + (uint64)i * PGSIZE;
+    if(va >= MAXVA)
+      return -1;
+
+    pte_t *pte = walk(p->pagetable, va, 0);
+    if(pte == 0 || (*pte & PTE_V) == 0)
+      continue;
+
+    if(*pte & PTE_A){
+      mask |= (1L << i);   // bật bit thứ i trong mask
+      *pte &= ~PTE_A;      // xóa A để lần sau đo lại
+    }
+  }
+
+  // chỉ chép đúng số byte cần thiết: biến abits của test là unsigned int
+  // (4 byte), chép 8 byte sẽ ghi đè lên biến lân cận trên stack user.
+  if(copyout(p->pagetable, ubuf, (char *)&mask, (npages + 7) / 8) < 0)
+    return -1;
+
   return 0;
 }
 #endif
