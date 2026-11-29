@@ -95,11 +95,14 @@ sys_pgaccess(void)
       return -1;
 
     pte_t *pte = walk(p->pagetable, va, 0);
-    if(pte == 0 || (*pte & PTE_V) == 0)
+
+    if(pte == 0 || 
+      (*pte & PTE_V) == 0 ||
+      (*pte & PTE_U) == 0)
       continue;
 
     if(*pte & PTE_A){
-      mask |= (1L << i);   // bật bit thứ i trong mask
+      mask |= (1ULL << i);   // bật bit thứ i trong mask
       *pte &= ~PTE_A;      // xóa A để lần sau đo lại
     }
   }
