@@ -27,3 +27,11 @@ một trang vật lý chứa dữ liệu thật.
  .. .. ..511: flags V,R,X (0x0b)
    Trang trampoline. Chứa code vào/ra trap, chỉ đọc và thực thi, không có bit U.
    Trang này được map cùng một địa chỉ ảo ở cả không gian người dùng và kernel.
+
+3) Bit truy cập (PTE_A) và bit dirty (PTE_D):
+
+ Trong output của vmprint() không có PTE lá nào bật bit 0x40 (PTE_A) hoặc 0x80 (PTE_D);
+ byte thấp của các cờ chỉ là 0x1b, 0x17, 0x07, 0x13, 0x0b. Lý do là tại thời điểm exec vừa
+ xong, bảng trang này chưa được phần cứng dùng để dịch địa chỉ lần nào (kernel nạp nội dung
+ các trang qua địa chỉ vật lý), nên phần cứng chưa đặt bit A/D. Bit PTE_A chỉ được phần cứng
+ bật khi trang được truy cập qua bảng trang, và đây chính là cơ sở của pgaccess() ở mục 4.3.
